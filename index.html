@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LuxeShoe &mdash; Premium Footwear</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  :root {
+    --bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;--card:#161616;
+    --border:#2a2a2a;--accent:#c9a84c;--accent2:#e8c97a;
+    --text:#f0ede8;--text2:#a09a90;--text3:#6b6560;
+    --nav-h:72px;--radius:16px;
+    --shadow:0 8px 40px rgba(0,0,0,0.5);
+    --gold-glow:0 0 30px rgba(201,168,76,0.25);
+  }
+  [data-theme="light"] {
+    --bg:#f7f4ef;--bg2:#eeebe4;--bg3:#e5e0d7;--card:#ffffff;
+    --border:#ddd8ce;--accent:#b5892a;--accent2:#d4a03a;
+    --text:#1a1714;--text2:#5c5449;--text3:#9c9285;
+    --shadow:0 8px 40px rgba(0,0,0,0.1);
+    --gold-glow:0 0 30px rgba(181,137,42,0.15);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);transition:background .4s,color .4s;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4;}
+
+  /* LOADER */
+  #loader{position:fixed;inset:0;background:#0a0a0a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s ease;}
+  #loader.hide{opacity:0;visibility:hidden;pointer-events:none;}
+  .loader-bg-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(201,168,76,0.1) 0%,transparent 70%);pointer-events:none;}
+  .loader-img-wrap{width:240px;height:170px;border-radius:20px;overflow:hidden;margin-bottom:2rem;position:relative;z-index:1;box-shadow:0 20px 60px rgba(201,168,76,0.25);opacity:0;animation:lfUp .7s .1s ease forwards,lFloat 3s .8s ease-in-out infinite;border:1px solid rgba(201,168,76,0.25);}
+  .loader-img-wrap img{width:100%;height:100%;object-fit:cover;}
+  .loader-logo{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;letter-spacing:-1px;color:#c9a84c;opacity:0;transform:translateY(16px);animation:lfUp .7s .25s ease forwards;position:relative;z-index:1;}
+  .loader-logo span{color:#f0ede8;}
+  .loader-tagline{font-size:.75rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:#6b6560;margin-top:.5rem;margin-bottom:2.5rem;opacity:0;animation:lfUp .7s .4s ease forwards;position:relative;z-index:1;}
+  .loader-bar-wrap{width:240px;height:2px;background:rgba(255,255,255,0.07);border-radius:999px;overflow:hidden;position:relative;z-index:1;opacity:0;animation:lfUp .5s .55s ease forwards;}
+  .loader-bar{height:100%;width:0%;background:linear-gradient(90deg,#c9a84c,#e8c97a);border-radius:999px;animation:lProg 2.4s .7s ease forwards;box-shadow:0 0 10px rgba(201,168,76,.6);}
+  .loader-pct{font-size:.7rem;color:#6b6560;letter-spacing:.1em;margin-top:.8rem;opacity:0;animation:lfUp .5s .55s ease forwards;position:relative;z-index:1;}
+  .loader-dots{display:flex;gap:6px;margin-top:1.4rem;position:relative;z-index:1;opacity:0;animation:lfUp .5s .8s ease forwards;}
+  .loader-dot{width:5px;height:5px;border-radius:50%;background:#c9a84c;animation:dPulse 1.2s ease-in-out infinite;}
+  .loader-dot:nth-child(2){animation-delay:.2s;}
+  .loader-dot:nth-child(3){animation-delay:.4s;}
+
+  /* NAVBAR */
+  nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;z-index:1000;backdrop-filter:blur(12px);transition:background .4s,border-color .4s;}
+  .logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;letter-spacing:-.5px;color:var(--accent);text-decoration:none;cursor:pointer;}
+  .logo span{color:var(--text);}
+  .nav-links{display:flex;gap:2.5rem;list-style:none;}
+  .nav-links a{text-decoration:none;color:var(--text2);font-size:.9rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;transition:color .2s;cursor:pointer;}
+  .nav-links a:hover,.nav-links a.active{color:var(--accent);}
+  .nav-right{display:flex;align-items:center;gap:1rem;}
+  .toggle-wrap{display:flex;align-items:center;gap:.6rem;}
+  .toggle-label{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;}
+  .toggle{position:relative;width:44px;height:24px;background:var(--bg3);border-radius:999px;border:1px solid var(--border);cursor:pointer;transition:background .3s;}
+  .toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--accent);transition:transform .3s;}
+  [data-theme="light"] .toggle::after{transform:translateX(20px);}
+  .btn-contact{padding:.5rem 1.3rem;background:var(--accent);color:#0a0a0a;border:none;border-radius:999px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;}
+  .btn-contact:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:var(--gold-glow);}
+
+  /* CART NAV ICON */
+  .nav-cart-btn{position:relative;width:40px;height:40px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+  .nav-cart-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .cart-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;background:var(--accent);color:#0a0a0a;border-radius:999px;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;opacity:0;transform:scale(0);transition:all .3s cubic-bezier(.34,1.56,.64,1);}
+  .cart-badge.visible{opacity:1;transform:scale(1);}
+
+  /* PAGES */
+  .page{display:none;padding-top:var(--nav-h);min-height:100vh;}
+  .page.active{display:block;}
+
+  /* HERO */
+  .hero{position:relative;min-height:calc(100vh - var(--nav-h));display:grid;grid-template-columns:1fr 1fr;align-items:center;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 70% 50%,rgba(201,168,76,.08) 0%,transparent 70%);pointer-events:none;}
+  .hero-content{padding:6rem 5% 6rem 8%;position:relative;z-index:1;}
+  .hero-tag{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:.35rem 1rem;border-radius:999px;margin-bottom:1.8rem;animation:fadeUp .6s ease both;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,5vw,5.5rem);font-weight:900;line-height:1.05;letter-spacing:-1px;margin-bottom:1.5rem;animation:fadeUp .6s .1s ease both;}
+  .hero h1 em{font-style:italic;color:var(--accent);}
+  .hero p{font-size:1.05rem;color:var(--text2);line-height:1.7;max-width:420px;margin-bottom:2.5rem;animation:fadeUp .6s .2s ease both;}
+  .hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeUp .6s .3s ease both;}
+  .btn-primary{padding:.85rem 2.2rem;background:var(--accent);color:#0a0a0a;border:none;border-radius:999px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;}
+  .btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:var(--gold-glow);}
+  .btn-outline{padding:.85rem 2.2rem;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:999px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:border-color .2s,color .2s,transform .15s;}
+  .btn-outline:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
+  .hero-visual{position:relative;height:calc(100vh - var(--nav-h));display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .hero-shoe-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 60%,rgba(201,168,76,.12) 0%,transparent 65%);}
+  .shoe-showcase{position:relative;z-index:1;width:90%;max-width:480px;}
+  .shoe-card-hero{background:var(--card);border:1px solid var(--border);border-radius:32px;overflow:hidden;box-shadow:var(--shadow);position:relative;animation:floatY 4s ease-in-out infinite;}
+  .shoe-card-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);z-index:1;}
+  .hero-shoe-img{width:100%;height:300px;object-fit:cover;display:block;transition:transform .5s;}
+  .shoe-card-hero:hover .hero-shoe-img{transform:scale(1.04);}
+  .hero-shoe-info{padding:1.5rem 1.8rem;}
+  .hero-shoe-name{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:.4rem;}
+  .hero-shoe-price{color:var(--accent);font-size:1.2rem;font-weight:600;}
+
+  /* STATS */
+  .stats-bar{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2rem 8%;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;text-align:center;}
+  .stat-item{padding:.5rem;}
+  .stat-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--accent);line-height:1;}
+  .stat-label{font-size:.78rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem;}
+
+  /* SECTIONS */
+  .section{padding:6rem 8%;}
+  .section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3rem;}
+  .section-title{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;line-height:1.1;}
+  .section-title span{color:var(--accent);}
+  .section-sub{font-size:.85rem;color:var(--text3);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.5rem;}
+  .view-all{font-size:.85rem;font-weight:600;color:var(--accent);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:none;background:none;font-family:inherit;transition:color .2s;}
+  .view-all:hover{color:var(--accent2);}
+  .featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+
+  /* PRODUCT CARD */
+  .prod-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s;cursor:pointer;}
+  .prod-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--accent);}
+  .card-img{height:230px;overflow:hidden;position:relative;background:var(--bg3);}
+  .card-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s;}
+  .prod-card:hover .card-img img{transform:scale(1.07);}
+  .card-badge{position:absolute;top:12px;left:12px;background:var(--accent);color:#0a0a0a;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .7rem;border-radius:999px;}
+  .card-body{padding:1.4rem;}
+  .card-category{font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.4rem;}
+  .card-name{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;margin-bottom:.3rem;}
+  .card-desc{font-size:.82rem;color:var(--text2);line-height:1.5;margin-bottom:1rem;}
+  .card-footer{display:flex;align-items:center;justify-content:space-between;}
+  .card-price{font-size:1.15rem;font-weight:700;color:var(--accent);}
+  .card-old-price{font-size:.8rem;color:var(--text3);text-decoration:line-through;margin-left:.4rem;}
+  .card-btn{width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;color:#0a0a0a;font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;flex-shrink:0;}
+  .card-btn:hover{background:var(--accent2);transform:scale(1.15);box-shadow:0 4px 16px rgba(201,168,76,.4);}
+  .card-btn.added{background:#25D366;animation:popBounce .4s cubic-bezier(.34,1.56,.64,1);}
+
+  /* MARQUEE */
+  .marquee-band{background:var(--accent);color:#0a0a0a;overflow:hidden;padding:.9rem 0;}
+  .marquee-inner{display:flex;gap:3rem;white-space:nowrap;animation:marquee 20s linear infinite;font-size:.78rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;}
+  .marquee-sep{opacity:.5;}
+
+  /* ABOUT */
+  .about-hero{padding:5rem 8% 4rem;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+  .about-text .tag{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:.35rem 1rem;border-radius:999px;margin-bottom:1.5rem;}
+  .about-text h2{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4vw,3.5rem);font-weight:900;line-height:1.1;margin-bottom:1.5rem;}
+  .about-text h2 em{font-style:italic;color:var(--accent);}
+  .about-text p{color:var(--text2);line-height:1.8;margin-bottom:1.2rem;font-size:.98rem;}
+  .about-visual{position:relative;}
+  .about-card-main{background:var(--card);border:1px solid var(--border);border-radius:28px;overflow:hidden;box-shadow:var(--shadow);position:relative;}
+  .about-card-main::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),transparent);z-index:1;}
+  .about-shoe-img{width:100%;height:270px;object-fit:cover;display:block;transition:transform .5s;}
+  .about-card-main:hover .about-shoe-img{transform:scale(1.04);}
+  .about-card-info{padding:1.5rem;text-align:center;}
+  .about-mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.2rem;}
+  .mini-stat{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center;}
+  .mini-stat-num{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--accent);}
+  .mini-stat-label{font-size:.72rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:.2rem;}
+  .about-floating-badge{position:absolute;top:-18px;right:-18px;width:90px;height:90px;background:var(--accent);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--gold-glow);animation:floatY 3s ease-in-out infinite;z-index:2;}
+  .badge-year{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:#0a0a0a;line-height:1;}
+  .badge-since{font-size:.6rem;font-weight:700;color:rgba(0,0,0,.6);letter-spacing:.1em;text-transform:uppercase;}
+
+  /* ABOUT GALLERY */
+  .about-gallery{padding:0 8% 4rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+  .gallery-item{border-radius:14px;overflow:hidden;height:210px;position:relative;cursor:pointer;}
+  .gallery-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s;}
+  .gallery-item:hover img{transform:scale(1.08);}
+  .gallery-item-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:1.2rem 1rem .8rem;font-size:.82rem;font-weight:600;color:#fff;}
+
+  /* VALUES */
+  .values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;padding:0 8% 6rem;}
+  .value-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;transition:border-color .3s,transform .3s;}
+  .value-card:hover{border-color:var(--accent);transform:translateY(-4px);}
+  .value-icon{width:48px;height:48px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--accent);margin-bottom:1.2rem;}
+  .value-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:.6rem;}
+  .value-text{font-size:.85rem;color:var(--text2);line-height:1.7;}
+
+  /* REVIEWS */
+  .reviews-section{padding:6rem 8%;text-align:center;}
+  .reviews-header{margin-bottom:3rem;}
+  .reviews-header .section-sub{display:inline-block;margin-bottom:.5rem;}
+  .reviews-header h2{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;line-height:1.1;margin-bottom:1rem;}
+  .reviews-header h2 span{color:var(--accent);}
+  .reviews-header p{color:var(--text2);font-size:1rem;max-width:500px;margin-inline:auto;}
+  .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+  .review-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;text-align:left;transition:transform .3s,border-color .3s;}
+  .review-card:hover{transform:translateY(-4px);border-color:var(--accent);}
+  .review-stars{color:var(--accent);font-size:1.1rem;margin-bottom:1rem;letter-spacing:.2em;}
+  .review-text{font-size:.95rem;color:var(--text2);line-height:1.8;margin-bottom:1.5rem;font-style:italic;}
+  .review-author{display:flex;align-items:center;gap:.8rem;border-top:1px solid var(--border);padding-top:1rem;}
+  .review-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#0a0a0a;font-weight:700;font-size:.9rem;flex-shrink:0;}
+  .review-name{font-weight:600;color:var(--text);font-size:.85rem;}
+  .review-role{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;}
+
+  /* PRODUCTS PAGE */
+  .products-header{padding:4rem 8% 2rem;text-align:center;}
+  .products-header h1{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,4vw,4rem);font-weight:900;}
+  .products-header h1 span{color:var(--accent);}
+  .products-header p{color:var(--text2);margin-top:1rem;font-size:1rem;max-width:500px;margin-inline:auto;}
+  .filter-bar{display:flex;gap:.75rem;justify-content:center;padding:1.5rem 8%;flex-wrap:wrap;}
+  .filter-btn{padding:.5rem 1.4rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;}
+  .filter-btn:hover,.filter-btn.active{background:var(--accent);color:#0a0a0a;border-color:var(--accent);font-weight:600;}
+  .products-grid{padding:1rem 8% 6rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+
+  /* ===== CART DRAWER ===== */
+  .cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:1500;opacity:0;pointer-events:none;transition:opacity .35s;}
+  .cart-overlay.open{opacity:1;pointer-events:all;}
+  .cart-drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);background:var(--bg2);border-left:1px solid var(--border);z-index:1501;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .4s cubic-bezier(.4,0,.2,1);box-shadow:-20px 0 60px rgba(0,0,0,.4);}
+  .cart-drawer.open{transform:translateX(0);}
+  .cart-header{padding:1.6rem 1.6rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .cart-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;}
+  .cart-title-sub{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:.15rem;}
+  .cart-close{width:34px;height:34px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:.85rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+  .cart-close:hover{background:var(--accent);color:#0a0a0a;border-color:var(--accent);}
+  .cart-items{flex:1;overflow-y:auto;padding:1rem 1.4rem;}
+  .cart-items::-webkit-scrollbar{width:4px;}
+  .cart-items::-webkit-scrollbar-track{background:transparent;}
+  .cart-items::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px;}
+  .cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1rem;color:var(--text3);}
+  .cart-empty-icon{font-size:3rem;opacity:.3;}
+  .cart-empty p{font-size:.9rem;text-align:center;}
+  .cart-item{display:flex;gap:1rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:.8rem;position:relative;animation:slideInCart .35s cubic-bezier(.34,1.56,.64,1);}
+  .cart-item-img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--bg3);}
+  .cart-item-info{flex:1;min-width:0;}
+  .cart-item-cat{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.2rem;}
+  .cart-item-name{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cart-item-price{color:var(--accent);font-weight:700;font-size:.9rem;margin-top:.3rem;}
+  .cart-item-remove{position:absolute;top:.7rem;right:.7rem;width:24px;height:24px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);color:var(--text3);font-size:.65rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+  .cart-item-remove:hover{background:#e53e3e;color:#fff;border-color:#e53e3e;}
+  .cart-footer{padding:1.4rem;border-top:1px solid var(--border);flex-shrink:0;}
+  .cart-summary{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;}
+  .cart-total-label{font-size:.8rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;}
+  .cart-total-val{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--accent);}
+  .cart-wa-btn{width:100%;padding:1rem;background:#25D366;color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.7rem;transition:all .2s;box-shadow:0 6px 24px rgba(37,211,102,.25);}
+  .cart-wa-btn:hover{background:#1ebe5d;transform:translateY(-2px);box-shadow:0 10px 30px rgba(37,211,102,.35);}
+  .cart-wa-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+  .cart-clear-btn{width:100%;padding:.65rem;background:transparent;color:var(--text3);border:1px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;margin-top:.7rem;transition:all .2s;}
+  .cart-clear-btn:hover{border-color:#e53e3e;color:#e53e3e;}
+  .cart-wa-note{font-size:.72rem;color:var(--text3);text-align:center;margin-top:.8rem;line-height:1.5;}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg2);border:1px solid var(--accent);border-radius:12px;padding:.8rem 1.4rem;font-size:.85rem;font-weight:500;color:var(--text);opacity:0;pointer-events:none;transition:all .35s;z-index:3000;display:flex;align-items:center;gap:.6rem;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast i{color:#25D366;}
+
+  /* CONTACT MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--bg2);border:1px solid var(--border);border-radius:28px;padding:2.5rem;width:90%;max-width:460px;position:relative;transform:translateY(24px) scale(.97);transition:transform .3s;box-shadow:0 24px 80px rgba(0,0,0,.5);overflow:hidden;max-height:90vh;overflow-y:auto;}
+  .modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+  .modal-overlay.open .modal{transform:translateY(0) scale(1);}
+  .modal-close{position:absolute;top:1.2rem;right:1.2rem;width:32px;height:32px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:.9rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s;}
+  .modal-close:hover{background:var(--accent);color:#0a0a0a;}
+  .modal-logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--accent);margin-bottom:.3rem;}
+  .modal-tagline{font-size:.82rem;color:var(--text3);margin-bottom:2rem;}
+  .modal-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:.4rem;}
+  .social-list{display:flex;flex-direction:column;gap:.9rem;margin-top:1.5rem;}
+  .social-item{display:flex;align-items:center;gap:1rem;padding:.9rem 1.2rem;background:var(--bg3);border:1px solid var(--border);border-radius:14px;text-decoration:none;color:var(--text);transition:border-color .2s,background .2s,transform .15s;cursor:pointer;}
+  .social-item:hover{border-color:var(--accent);background:var(--card);transform:translateX(4px);}
+  .social-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+  .si-wa{background:#25D366;color:#fff;}
+  .si-tt{background:#010101;color:#fff;border:1px solid #333;}
+  .si-ig{background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;}
+  .si-tw{background:#1DA1F2;color:#fff;}
+  .si-ph{background:var(--accent);color:#0a0a0a;}
+  .si-gm{background:#EA4335;color:#fff;}
+  .social-info{flex:1;}
+  .social-platform{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.15rem;}
+  .social-handle{font-size:.9rem;font-weight:500;}
+  .social-arrow{color:var(--text3);font-size:.8rem;}
+
+  /* FOOTER */
+  footer{background:var(--bg2);border-top:1px solid var(--border);padding:3rem 8%;display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;}
+  .footer-brand .logo{font-size:1.4rem;display:block;margin-bottom:.8rem;}
+  .footer-brand p{font-size:.85rem;color:var(--text3);line-height:1.7;max-width:280px;}
+  .footer-col h4{font-size:.75rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem;}
+  .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.6rem;}
+  .footer-col ul li{font-size:.88rem;color:var(--text2);cursor:pointer;transition:color .2s;}
+  .footer-col ul li:hover{color:var(--accent);}
+  .footer-bottom{background:var(--bg2);border-top:1px solid var(--border);padding:1.2rem 8%;display:flex;align-items:center;justify-content:space-between;font-size:.78rem;color:var(--text3);}
+
+  /* KEYFRAMES */
+  @keyframes lfUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes lFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes lProg{0%{width:0%}30%{width:35%}60%{width:65%}85%{width:88%}100%{width:100%}}
+  @keyframes dPulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  @keyframes popBounce{0%{transform:scale(1)}40%{transform:scale(1.35)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+  @keyframes slideInCart{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+  @media(max-width:1200px){
+    .hero,.about-hero{grid-template-columns:1fr;}
+    .featured-grid,.products-grid,.values-grid,.about-gallery{grid-template-columns:1fr 1fr;}
+    .stats-bar{grid-template-columns:1fr 1fr;}
+    footer{grid-template-columns:1fr;}
+  }
+  @media(max-width:600px){
+    .featured-grid,.products-grid,.values-grid,.about-gallery{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-bg-glow"></div>
+  <div class="loader-img-wrap">
+    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=480&q=85&auto=format&fit=crop" alt="LuxeShoe" />
+  </div>
+  <div class="loader-logo">Luxe<span>Shoe</span></div>
+  <div class="loader-tagline">Premium Footwear &mdash; Est. 2016</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-pct" id="loaderPct">Loading...</div>
+  <div class="loader-dots">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <span class="logo" onclick="showPage('home')">Luxe<span>Shoe</span></span>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">About</a></li>
+    <li><a onclick="showPage('products')" id="nav-products">Products</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="toggle-wrap">
+      <span class="toggle-label" id="mode-label">Dark</span>
+      <div class="toggle" onclick="toggleTheme()" title="Toggle light/dark mode"></div>
+    </div>
+    <!-- CART ICON -->
+    <button class="nav-cart-btn" onclick="openCart()" title="View enquiry cart">
+      <i class="fas fa-shopping-bag"></i>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="btn-contact" onclick="openContact()">Contact</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <span class="hero-tag">New Collection <span id="currentyear"></span></span>
+      <h1>Step Into<br /><em>Pure Luxury</em></h1>
+      <p>Handcrafted footwear where artisanship meets contemporary design. Every pair tells a story of uncompromising quality.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="showPage('products')">Shop Collection</button>
+        <button class="btn-outline" onclick="showPage('about')">Our Story</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-shoe-bg"></div>
+      <div class="shoe-showcase">
+        <div class="shoe-card-hero">
+          <img class="hero-shoe-img" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=90&auto=format&fit=crop" alt="The Lumiere Classic" />
+          <div class="hero-shoe-info">
+            <div class="hero-shoe-name">The Lumi&egrave;re Classic</div>
+            <div class="hero-shoe-price">&#8358;89,999</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-band">
+    <div class="marquee-inner">
+      <span>Premium Leather</span><span class="marquee-sep">&#9679;</span>
+      <span>Free Delivery in Lagos</span><span class="marquee-sep">&#9679;</span>
+      <span>Luxury Footwear</span><span class="marquee-sep">&#9679;</span>
+      <span>Handcrafted Quality</span><span class="marquee-sep">&#9679;</span>
+      <span>New Collection 2025</span><span class="marquee-sep">&#9679;</span>
+      <span>Premium Leather</span><span class="marquee-sep">&#9679;</span>
+      <span>Free Delivery in Lagos</span><span class="marquee-sep">&#9679;</span>
+      <span>Luxury Footwear</span><span class="marquee-sep">&#9679;</span>
+      <span>Handcrafted Quality</span><span class="marquee-sep">&#9679;</span>
+      <span>New Collection <span id="currentyear"></span></span><span class="marquee-sep">&#9679;</span>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-num">5K+</div><div class="stat-label">Happy Customers</div></div>
+    <div class="stat-item"><div class="stat-num">120+</div><div class="stat-label">Unique Styles</div></div>
+    <div class="stat-item"><div class="stat-num">9</div><div class="stat-label">Years of Craft</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Authentic Leather</div></div>
+  </div>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Editor&#39;s Pick</div>
+        <div class="section-title">Featured<br/><span>This Season</span></div>
+      </div>
+      <button class="view-all" onclick="showPage('products')">View All &rarr;</button>
+    </div>
+    <div class="featured-grid" id="featuredGrid"></div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <div class="about-text">
+      <span class="tag">Our Story</span>
+      <h2>Born From<br/><em>Passion</em><br/>For Craft</h2>
+      <p>LuxeShoe was founded with one unwavering belief: that truly exceptional footwear should be accessible to every Nigerian who refuses to compromise on quality.</p>
+      <p>Every pair in our collection is sourced from the finest tanneries and assembled with meticulous attention to detail. We blend international design sensibilities with a deep understanding of local style.</p>
+      <p>From the boardroom to the runway, our shoes are made to leave an impression &mdash; and to last a lifetime.</p>
+      <button class="btn-primary" onclick="showPage('products')" style="margin-top:1rem;">Explore Collection</button>
+    </div>
+    <div class="about-visual">
+      <div class="about-floating-badge">
+        <div class="badge-year">9</div>
+        <div class="badge-since">Yrs Est.</div>
+      </div>
+      <div class="about-card-main">
+        <img class="about-shoe-img" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700&q=85&auto=format&fit=crop" alt="LuxeShoe Heritage" />
+        <div class="about-card-info">
+          <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;">The Lumi&egrave;re Heritage</div>
+          <div style="color:var(--accent);font-weight:600;margin-top:.3rem;">&#8358;75,000</div>
+          <div class="about-mini-stats">
+            <div class="mini-stat"><div class="mini-stat-num">5K+</div><div class="mini-stat-label">Customers</div></div>
+            <div class="mini-stat"><div class="mini-stat-num">120+</div><div class="mini-stat-label">Styles</div></div>
+            <div class="mini-stat"><div class="mini-stat-num">36</div><div class="mini-stat-label">States</div></div>
+            <div class="mini-stat"><div class="mini-stat-num">4.9</div><div class="mini-stat-label">Avg Rating</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-gallery">
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80&auto=format&fit=crop" alt="Men's Collection" />
+      <div class="gallery-item-label">Men&#39;s Collection</div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80&auto=format&fit=crop" alt="Women's Collection" />
+      <div class="gallery-item-label">Women&#39;s Collection</div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80&auto=format&fit=crop" alt="Sneaker Line" />
+      <div class="gallery-item-label">Sneaker Line</div>
+    </div>
+  </div>
+
+  <div class="values-grid">
+    <div class="value-card">
+      <div class="value-icon"><i class="fas fa-crown"></i></div>
+      <div class="value-title">Premium Quality</div>
+      <div class="value-text">We source only the finest full-grain leathers and materials from certified tanneries, ensuring every pair meets our exacting standards.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon"><i class="fas fa-handshake"></i></div>
+      <div class="value-title">Customer First</div>
+      <div class="value-text">Your satisfaction is our foundation. From seamless browsing to fast nationwide delivery, we go beyond what&#39;s expected.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon"><i class="fas fa-leaf"></i></div>
+      <div class="value-title">Sustainable Craft</div>
+      <div class="value-text">We are committed to ethical sourcing and sustainable production methods, because luxury should never come at the planet&#39;s expense.</div>
+    </div>
+  </div>
+  <div class="reviews-section">
+    <div class="reviews-header">
+      <div class="section-sub">Customer Voices</div>
+      <h2>What Our <span>Customers</span> Say</h2>
+      <p>Join thousands of satisfied customers who've experienced LuxeShoe quality and excellence.</p>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"I've never owned a pair of shoes this comfortable and stylish. The craftsmanship is evident in every stitch. LuxeShoe is worth every naira!"</div>
+        <div class="review-author">
+          <div class="review-avatar">A</div>
+          <div>
+            <div class="review-name">Amina Okafor</div>
+            <div class="review-role">Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"The Lumière Classic is my go-to shoe for important meetings. Professional, polished, and incredibly durable. Highly recommend!"</div>
+        <div class="review-author">
+          <div class="review-avatar">C</div>
+          <div>
+            <div class="review-name">Chisom Nwankwo</div>
+            <div class="review-role">Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"Delivery was fast, packaging was elegant, and the shoes exceeded my expectations. LuxeShoe really cares about their customers. Best purchase!"</div>
+        <div class="review-author">
+          <div class="review-avatar">T</div>
+          <div>
+            <div class="review-name">Tunde Babajide</div>
+            <div class="review-role">Verified Buyer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="page" id="page-products">
+  <div class="products-header">
+    <div class="section-sub">All Collections</div>
+    <h1>Our <span>Shoe</span> Collection</h1>
+    <p>Discover premium footwear for every occasion, all priced in Naira.</p>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts('All',this)">All</button>
+    <button class="filter-btn" onclick="filterProducts('Men',this)">Men</button>
+    <button class="filter-btn" onclick="filterProducts('Women',this)">Women</button>
+    <button class="filter-btn" onclick="filterProducts('Sneakers',this)">Sneakers</button>
+    <button class="filter-btn" onclick="filterProducts('Loafers',this)">Loafers</button>
+    <button class="filter-btn" onclick="filterProducts('Heels',this)">Heels</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <span class="logo">Luxe<span>Shoe</span></span>
+    <p>Premium footwear crafted for those who understand that quality is not a luxury &mdash; it is a standard.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Navigate</h4>
+    <ul>
+      <li onclick="showPage('home')">Home</li>
+      <li onclick="showPage('about')">About Us</li>
+      <li onclick="showPage('products')">Products</li>
+      <li onclick="openContact()">Contact</li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Collections</h4>
+    <ul>
+      <li>Men&#39;s Shoes</li>
+      <li>Women&#39;s Shoes</li>
+      <li>Sneakers</li>
+      <li>Loafers</li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>&copy; <span id="currentyear"></span> LuxeShoe. All rights reserved.</span>
+  <span>Made with care in Nigeria</span>
+</div>
+
+<!-- CONTACT MODAL -->
+<div class="modal-overlay" id="contactModal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeContact()"><i class="fas fa-times"></i></button>
+    <div class="modal-logo">LuxeShoe</div>
+    <div class="modal-tagline">Get in touch with us</div>
+    <div class="modal-title">Connect With Us</div>
+    <div class="social-list">
+      <a class="social-item" href="https://wa.me/2348053439572" target="_blank">
+        <div class="social-icon si-wa"><i class="fab fa-whatsapp"></i></div>
+        <div class="social-info"><div class="social-platform">WhatsApp</div><div class="social-handle">+234 805 343 9572</div></div>
+        <i class="fas fa-arrow-right social-arrow"></i>
+      </a>
+      <a class="social-item" href="https://tiktok.com/@luxebag15" target="_blank">
+        <div class="social-icon si-tt"><i class="fab fa-tiktok"></i></div>
+        <div class="social-info"><div class="social-platform">TikTok</div><div class="social-handle">@luxebag15</div></div>
+        <i class="fas fa-arrow-right social-arrow"></i>
+      </a>
+      <!--<a class="social-item" href="https://twitter.com/ITZOGAGA1" target="_blank">
+        <div class="social-icon si-tw"><i class="fab fa-x-twitter"></i></div>
+        <div class="social-info"><div class="social-platform">Twitter / X</div><div class="social-handle">@ITZOGAGA1</div></div>
+        <i class="fas fa-arrow-right social-arrow"></i>
+      </a>-->
+      <a class="social-item" href="tel:+2348053439572">
+        <div class="social-icon si-ph"><i class="fas fa-phone"></i></div>
+        <div class="social-info"><div class="social-platform">Phone</div><div class="social-handle">+234 805 343 9572</div></div>
+        <i class="fas fa-arrow-right social-arrow"></i>
+      </a>
+      <a class="social-item" href="mailto:kosinonyelu@gmail.com">
+        <div class="social-icon si-gm"><i class="fas fa-envelope"></i></div>
+        <div class="social-info"><div class="social-platform">Gmail</div><div class="social-handle">kosinonyelu@gmail.com</div></div>
+        <i class="fas fa-arrow-right social-arrow"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <div>
+      <div class="cart-title">Enquiry Cart</div>
+      <div class="cart-title-sub">Items to enquire via WhatsApp</div>
+    </div>
+    <button class="cart-close" onclick="closeCart()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <div class="cart-empty-icon"><i class="fas fa-shopping-bag"></i></div>
+      <p>Your cart is empty.<br/>Tap the <strong>+</strong> on any shoe to add it.</p>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-summary">
+      <div>
+        <div class="cart-total-label">Total Enquiry</div>
+      </div>
+      <div class="cart-total-val" id="cartTotal">&#8358;0</div>
+    </div>
+    <button class="cart-wa-btn" id="cartWaBtn" onclick="sendToWhatsApp()" disabled>
+      <i class="fab fa-whatsapp" style="font-size:1.2rem;"></i>
+      Send Enquiry to WhatsApp
+    </button>
+    <button class="cart-clear-btn" onclick="clearCart()">Clear all items</button>
+    <div class="cart-wa-note">
+      <i class="fas fa-info-circle"></i>
+      Clicking &ldquo;Send Enquiry&rdquo; will open WhatsApp with your selected items pre-filled for our team.
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fab fa-whatsapp"></i> <span id="toastMsg"></span></div>
+
+<script>
+  function setCurrentyear(){
+    var yearEls=document.querySelectorAll("#currentyear")
+    var yr=new Date().getFullYear()
+    yearEls.forEach(function(el){el.textContent=yr})
+  }
+  setCurrentyear()
+const WA_NUMBER = '2349155464681';
+
+const products = [
+  { id:1, name:"The Lumi\u00e8re Classic", cat:"Men", type:"Oxford", price:89999, old:110000, badge:"Bestseller", desc:"Full-grain leather Oxford with hand-stitched detailing.", img:"image/the-dk-photography-NUoPWImmjCU-unsplash.jpg" },
+  { id:2, name:"Velvet Noir Pump", cat:"Women", type:"Heels", price:72000, old:90000, badge:"Hot", desc:"Block-heel pump in supple suede with a padded insole.", img:"image/nagatoshi-shimamura-1YdXHMMHzVs-unsplash.jpg" },
+  { id:3, name:"Urban Stride Pro", cat:"Men", type:"Sneakers", price:55000, old:null, badge:"New", desc:"Lightweight mesh sneaker with memory foam cushioning.", img:"image/andres-jasso-PqbL_mxmaUE-unsplash.jpg" },
+  { id:4, name:"Duchess Mule", cat:"Women", type:"Loafers", price:48500, old:60000, badge:null, desc:"Open-back leather mule with a sculptural buckle accent.", img:"image/mattia-occhi-PqnZq_6Dook-unsplash.jpg" },
+  { id:5, name:"Sovereign Derby", cat:"Men", type:"Oxford", price:95000, old:null, badge:"Limited", desc:"Cap-toe derby in hand-burnished calf leather.", img:"image/paul-gaudriault-a-QH9MAAVNI-unsplash.jpg" },
+  { id:6, name:"Cloud Nine Runner", cat:"Women", type:"Sneakers", price:42000, old:52000, badge:"Sale", desc:"Knit-upper running shoe with responsive sole technology.", img:"image/ryan-plomp-jvoZ-Aux9aw-unsplash.jpg" },
+  { id:7, name:"The Lagos Loafer", cat:"Men", type:"Loafers", price:63000, old:null, badge:"Popular", desc:"Penny loafer in glazed leather \u2014 boardroom to bar.", img:"image/noah-smith-LkuH3Txi_gs-unsplash.jpg" },
+  { id:8, name:"Stiletto Royale", cat:"Women", type:"Heels", price:88000, old:105000, badge:"Premium", desc:"Pointed-toe stiletto heel with a hand-polished finish.", img:"image/andrea-guidera-8p5j7OB2wOs-unsplash.jpg" },
+  { id:9, name:"Sprint Elite", cat:"Men", type:"Sneakers", price:39999, old:null, badge:null, desc:"Performance trainer engineered for everyday athletes.", img:"image/usama-akram-kP6knT7tjn4-unsplash.jpg" },
+];
+
+// ===== CART STATE =====
+var cart = [];
+
+function formatNaira(n){ return '\u20a6' + n.toLocaleString('en-NG'); }
+
+function isInCart(id){ return cart.some(function(i){ return i.id === id; }); }
+
+function addToCart(id, btnEl) {
+  var p = products.find(function(x){ return x.id === id; });
+  if (!p) return;
+  if (isInCart(id)) {
+    showToast(p.name + ' is already in your enquiry cart!');
+    openCart();
+    return;
+  }
+  cart.push(p);
+  updateCartUI();
+  animateBtn(btnEl);
+  showToast(p.name + ' added to enquiry cart');
+  // Bounce badge
+  var badge = document.getElementById('cartBadge');
+  badge.classList.remove('visible');
+  void badge.offsetWidth;
+  badge.classList.add('visible');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(function(i){ return i.id !== id; });
+  updateCartUI();
+  renderCartItems();
+}
+
+function clearCart() {
+  cart = [];
+  updateCartUI();
+  renderCartItems();
+}
+
+function updateCartUI() {
+  var badge = document.getElementById('cartBadge');
+  badge.textContent = cart.length;
+  if (cart.length > 0) {
+    badge.classList.add('visible');
+  } else {
+    badge.classList.remove('visible');
+  }
+  var total = cart.reduce(function(s,i){ return s + i.price; }, 0);
+  document.getElementById('cartTotal').innerHTML = formatNaira(total);
+  document.getElementById('cartWaBtn').disabled = cart.length === 0;
+  // Update all + buttons state
+  document.querySelectorAll('[data-cart-id]').forEach(function(btn){
+    var pid = parseInt(btn.getAttribute('data-cart-id'));
+    if (isInCart(pid)) {
+      btn.innerHTML = '<i class="fas fa-check"></i>';
+      btn.style.background = '#25D366';
+      btn.title = 'Added to cart';
+    } else {
+      btn.innerHTML = '<i class="fas fa-plus"></i>';
+      btn.style.background = '';
+      btn.title = 'Add to enquiry cart';
+    }
+  });
+}
+
+function renderCartItems() {
+  var el = document.getElementById('cartItems');
+  if (cart.length === 0) {
+    el.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon"><i class="fas fa-shopping-bag"></i></div><p>Your cart is empty.<br/>Tap the <strong>+</strong> on any shoe to add it.</p></div>';
+    return;
+  }
+  el.innerHTML = cart.map(function(p){
+    return '<div class="cart-item">' +
+      '<img class="cart-item-img" src="' + p.img + '" alt="' + p.name + '" onerror="this.src=\'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&q=80&auto=format&fit=crop\'" />' +
+      '<div class="cart-item-info">' +
+        '<div class="cart-item-cat">' + p.cat + ' &middot; ' + p.type + '</div>' +
+        '<div class="cart-item-name">' + p.name + '</div>' +
+        '<div class="cart-item-price">' + formatNaira(p.price) + '</div>' +
+      '</div>' +
+      '<button class="cart-item-remove" onclick="removeFromCart(' + p.id + ')" title="Remove"><i class="fas fa-times"></i></button>' +
+    '</div>';
+  }).join('');
+}
+
+function openCart() {
+  renderCartItems();
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function sendToWhatsApp() {
+  if (cart.length === 0) return;
+  var lines = ['Hello LuxeShoe! \ud83d\udc5f I\'d like to enquire about the following items:\n'];
+  cart.forEach(function(p, i){
+    lines.push((i+1) + '. *' + p.name + '* (' + p.cat + ' \u2022 ' + p.type + ')');
+    lines.push('   Price: ' + formatNaira(p.price).replace('&#8358;', '\u20a6'));
+  });
+  var total = cart.reduce(function(s,i){ return s + i.price; }, 0);
+  lines.push('\n*Total: ' + formatNaira(total).replace('&#8358;', '\u20a6') + '*');
+  lines.push('\nPlease let me know availability and how to proceed. Thank you!');
+  var msg = lines.join('\n');
+  var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+  window.open(url, '_blank');
+}
+
+function animateBtn(btn) {
+  if (!btn) return;
+  btn.classList.add('added');
+  setTimeout(function(){ btn.classList.remove('added'); }, 600);
+}
+
+var toastTimer;
+function showToast(msg) {
+  var toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2800);
+}
+
+// ===== CARD BUILDER =====
+function buildCard(p){
+  var inCart = isInCart(p.id);
+  var btnBg = inCart ? 'style="background:#25D366"' : '';
+  var btnIcon = inCart ? '<i class="fas fa-check"></i>' : '<i class="fas fa-plus"></i>';
+  var btnTitle = inCart ? 'Added to cart' : 'Add to enquiry cart';
+  return '<div class="prod-card">' +
+    '<div class="card-img">' +
+    '<img src="' + p.img + '" alt="' + p.name + '" loading="lazy" onerror="this.src=\'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80&auto=format&fit=crop\'" />' +
+    (p.badge ? '<span class="card-badge">' + p.badge + '</span>' : '') +
+    '</div>' +
+    '<div class="card-body">' +
+    '<div class="card-category">' + p.cat + ' &middot; ' + p.type + '</div>' +
+    '<div class="card-name">' + p.name + '</div>' +
+    '<div class="card-desc">' + p.desc + '</div>' +
+    '<div class="card-footer">' +
+    '<div><span class="card-price">' + formatNaira(p.price) + '</span>' +
+    (p.old ? '<span class="card-old-price">' + formatNaira(p.old) + '</span>' : '') +
+    '</div>' +
+    '<button class="card-btn" data-cart-id="' + p.id + '" ' + btnBg + ' title="' + btnTitle + '" onclick="handleCartClick(' + p.id + ',this)">' + btnIcon + '</button>' +
+    '</div></div></div>';
+}
+
+function handleCartClick(id, btn) {
+  if (isInCart(id)) {
+    openCart();
+  } else {
+    addToCart(id, btn);
+  }
+}
+
+document.getElementById('featuredGrid').innerHTML = products.slice(0,3).map(buildCard).join('');
+document.getElementById('productsGrid').innerHTML = products.map(buildCard).join('');
+
+function filterProducts(cat, btn){
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  var filtered = cat === 'All' ? products : products.filter(function(p){ return p.cat === cat || p.type === cat; });
+  document.getElementById('productsGrid').innerHTML = filtered.map(buildCard).join('');
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(function(a){ a.classList.remove('active'); });
+  var link = document.getElementById('nav-' + id);
+  if(link) link.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Re-render grids so cart state reflects
+  if (id === 'home') document.getElementById('featuredGrid').innerHTML = products.slice(0,3).map(buildCard).join('');
+  if (id === 'products') document.getElementById('productsGrid').innerHTML = products.map(buildCard).join('');
+}
+
+function toggleTheme(){
+  var html = document.documentElement;
+  var isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('mode-label').textContent = isDark ? 'Light' : 'Dark';
+}
+
+function openContact(){ document.getElementById('contactModal').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeContact(){ document.getElementById('contactModal').classList.remove('open'); document.body.style.overflow = ''; }
+function handleOverlayClick(e){ if(e.target === document.getElementById('contactModal')) closeContact(); }
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeContact(); closeCart(); } });
+
+(function(){
+  var loader = document.getElementById('loader');
+  var pct = document.getElementById('loaderPct');
+  var labels = ['Loading assets...', 'Preparing collection...', 'Almost ready...', 'Welcome to LuxeShoe'];
+  var count = 0;
+  var interval = setInterval(function(){
+    count++;
+    pct.textContent = labels[Math.min(count - 1, labels.length - 1)];
+    if(count >= labels.length) clearInterval(interval);
+  }, 700);
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){
+    loader.classList.add('hide');
+    document.body.style.overflow = '';
+  }, 3400);
+})();
+</script>
+</body>
+</html>
